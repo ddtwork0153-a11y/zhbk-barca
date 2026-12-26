@@ -77,21 +77,15 @@ body.print{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   <div class="sb">Тренировочный план в стиле Барсы: учи, играй матчи, расти до легенды</div>
   <div class="xpbox"><div class="xprow"><span id="lvl">Кантера</span><span><span class="gold" id="xp">0</span> XP</span></div><div class="xpbar"><i id="xpb"></i></div><div class="xprow" style="font-weight:400;font-size:12px;margin-top:4px"><span id="nxt"></span><span id="stk"></span></div></div>
 </header>
-<main id="app"></main>
-<aside class="card club-tools" aria-label="Установка и напоминания">
-  <details>
-    <summary>На экран «Домой» и напоминания</summary>
-    <p>На iPhone открой сайт в Safari: «Поделиться» → «На экран “Домой”». Если есть переключатель «Открыть как веб-приложение», включи его.</p>
-    <form id="training-reminder">
-      <label for="training-time">Время тренировки</label>
-      <input id="training-time" type="time" value="19:00" required>
-      <button class="btn g" type="submit">Добавить напоминания о матчах</button>
-    </form>
-    <p class="tool-hint">Открой файл .ics в календаре. Каждый день придёт новое напоминание о матче. Календарь узнаёт твой прогресс при скачивании файла.</p>
-    <p class="tool-hint" id="reminder-status" role="status"></p>
+<div class="entry-tools">
+  <p id="first-greeting" class="card first-greeting" hidden>Привет, чемпион!</p>
+  <div class="card install-panel">
+    <button id="install-toggle" class="btn o" type="button" aria-expanded="false" aria-controls="install-help">На экран «Домой»</button>
+    <p id="install-help" hidden>На iPhone открой сайт в Safari: «Поделиться» → «На экран “Домой”». Если есть переключатель «Открыть как веб-приложение», включи его.</p>
     <label class="sound-toggle" hidden><input id="fanfare-enabled" type="checkbox" checked> Фанфары за победу</label>
-  </details>
-</aside>
+  </div>
+</div>
+<main id="app"></main>
 <nav class="tabs" id="tabs"><a data-t="plan">Маршрут</a><a data-t="sheet">Формулы</a><a data-t="final">Финал ЛЧ</a><a data-t="me">Профиль</a></nav>
 
 <script>
@@ -589,5 +583,18 @@ function printView(){document.body.classList.add('print');
  app.innerHTML=h}
 
 load();hdr();
-if(location.hash==='#print'){printView()}else{setTab('plan')}
+if(location.hash==='#print'){
+ printView();
+}else{
+ setTab('plan');
+ const greeting=document.getElementById('first-greeting');
+ try{
+  if(!localStorage.getItem('zhbk-welcomed')){
+   greeting.hidden=false;
+   localStorage.setItem('zhbk-welcomed','1');
+  }
+ }catch{greeting.hidden=false}
+ addXP(10,'за заход');
+ window.addEventListener('pageshow',event=>{if(event.persisted)addXP(10,'за заход')});
+}
 </script><script src="./pwa.js" defer></script></body></html>

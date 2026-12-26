@@ -104,3 +104,10 @@ body:not(.print) .trophy-card {display:grid;justify-items:center;gap:5px;width:m
 .trophy-card strong {font-size:23px}
 .trophy-icon {font-size:52px;line-height:1.1}
 .route-match:focus-visible,.trophy-card:focus-visible {outline:3px solid #fbd478;outline-offset:3px}
+.entry-tools {width:calc(100% - 28px);max-width:732px;margin:14px auto 0}
+.entry-tools .card {margin-bottom:0}
+.entry-tools .install-panel {padding:8px}
+.entry-tools #install-toggle {margin:0}
+.install-panel p {margin:10px 8px 4px;font-size:14px}
+.entry-tools .first-greeting {margin-bottom:10px;font-size:clamp(23px,5vw,36px);font-weight:800;color:#14254b}
+body.print .entry-tools {display:none}

@@ -1,4 +1,4 @@
-const cacheName = 'zhbk-barca-v3';
+const cacheName = 'zhbk-barca-v4';
 const files = ['./','./index.html','./glass.css','./pwa.js','./stadium.jpg','./app.webmanifest','./barca-180.png','./barca-192.png','./barca-512.png','./Involve-Regular.ttf','./Involve-Bold.ttf'];
 self.addEventListener('install', event => event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('zhbk-barca-')&&key!==cacheName).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
