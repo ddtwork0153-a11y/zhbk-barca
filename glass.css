@@ -107,7 +107,18 @@ body:not(.print) .trophy-card {display:grid;justify-items:center;gap:5px;width:m
 .entry-tools {width:calc(100% - 28px);max-width:732px;margin:14px auto 0}
 .entry-tools .card {margin-bottom:0}
 .entry-tools .install-panel {padding:8px}
-.entry-tools #install-toggle {margin:0}
 .install-panel p {margin:10px 8px 4px;font-size:14px}
 .entry-tools .first-greeting {margin-bottom:10px;font-size:clamp(23px,5vw,36px);font-weight:800;color:#14254b}
 body.print .entry-tools {display:none}
+.install-details summary {margin:0;text-align:center;list-style:none}
+.install-details summary::-webkit-details-marker {display:none}
+.install-details summary::after {content:' ▾'}
+.install-details[open] summary::after {content:' ▴'}
+.install-details ol {margin:12px 12px 8px;padding-inline-start:24px}
+.install-details li {margin:6px 0}
+.exam-theory > h2 {margin-top:24px}
+.exam-item > summary {cursor:pointer;padding:12px 15px;font-weight:700;line-height:1.35}
+.exam-item > summary span {overflow-wrap:anywhere}
+.exam-item p {margin:8px 0;overflow-wrap:anywhere}
+.exam-item .exam-source {font-size:13px;color:#415172}
+.exam-item > summary:focus-visible,.install-details summary:focus-visible {outline:3px solid #d39213;outline-offset:2px}
