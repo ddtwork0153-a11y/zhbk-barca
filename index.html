@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="./barca-180.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="./glass.css?v=6">
+<link rel="stylesheet" href="./glass.css?v=7">
 <style>
 :root{color-scheme:light;--blue:#004D98;--garnet:#A50044;--gold:#EDBB00;--navy:#0b1f45;--bg:#f2f4fa;--ok:#1a9b55;--bad:#d62839}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -570,45 +570,138 @@ function vDay(i){const d=D[i];touchDay();
  app.innerHTML=h;window.scrollTo(0,0)}
 function markRead(i){if(!st.read['d'+i]){st.read['d'+i]=1;addXP(20,'за теорию');save()}vDay(i)}
 
-function vSheet() {
- const options = FORMULA_TOPICS.map((topic, id) => `<label class="sheet-choice">
-   <input type="checkbox" name="topic" value="${id}" checked> ${topic}
+const notesKey = 'zhbk-pdf-notes';
+let sheetNotes = '';
+try { sheetNotes = localStorage.getItem(notesKey) || ''; } catch {}
+
+function sheetChoices(name, labels, checked = false) {
+ return labels.map((label, id) => `<label class="sheet-choice">
+   <input type="checkbox" name="${name}" value="${id}" ${checked ? 'checked' : ''}>
+   <span>${label}</span>
  </label>`).join('');
+}
+
+function sheetGroup(name, title, labels, extra, open = false) {
+ return `<details class="sheet-group" ${open ? 'open' : ''}>
+   <summary>${title} <span class="sheet-count" data-count="${name}"></span></summary>
+   <div class="sheet-group-body">
+     <div class="sheet-actions">
+       <button class="sheet-small" type="button" data-select="${name}" data-checked="yes">Выбрать всё</button>
+       <button class="sheet-small" type="button" data-select="${name}" data-checked="no">Снять выбор</button>
+     </div>
+     <div class="sheet-choices">${sheetChoices(name, labels, open)}</div>
+     ${extra}
+   </div>
+ </details>`;
+}
+
+function vSheet() {
+ const lessons = D.map((lesson, i) => `${i + 1}. ${lesson.t}`);
+ const questions = EXAM.map((item, i) => `${i + 1}. ${item.question}`);
  app.innerHTML = `<section class="card sheet-controls">
-   <h2>Шпаргалка по ЖБК</h2>
+   <h2>Собери шпаргалку по ЖБК</h2>
    <form id="sheet-settings">
-     <fieldset><legend>Темы для PDF</legend><div class="sheet-choices">${options}</div></fieldset>
-     <label class="sheet-choice"><input type="checkbox" name="symbols"> Добавить расшифровку обозначений в PDF</label>
+     ${sheetGroup('topic', 'Формулы', FORMULA_TOPICS,
+       '<label class="sheet-choice"><input type="checkbox" name="symbols"> Добавить расшифровку обозначений</label>', true)}
+     ${sheetGroup('lesson', 'Теория по урокам', lessons,
+       '<label class="sheet-choice"><input type="checkbox" name="quizzes"> Добавить мини-тесты и ключи к ним</label>')}
+     ${sheetGroup('question', 'Вопросы к зачёту', questions,
+       '<label class="sheet-choice"><input type="checkbox" name="answers" checked> Добавить разборы ответов</label>')}
+     <label class="sheet-notes-label" for="sheet-notes">Свои заметки</label>
+     <textarea id="sheet-notes" name="notes" rows="4" placeholder="Например, что повторить перед зачётом"></textarea>
+     <p class="sheet-hint">Заметки запоминаются в этом браузере, если доступно локальное хранение.</p>
      <button class="btn" type="submit">Сохранить шпаргалку в PDF</button>
      <p class="sheet-hint">В меню печати выбери «Сохранить как PDF». На iPhone открой предпросмотр, нажми «Поделиться» и выбери «Сохранить в Файлы».</p>
      <p class="sheet-error" role="status"></p>
    </form>
  </section>` + FORMULA_CATALOG;
- document.getElementById('sheet-settings').addEventListener('submit', printSheet);
+ const form = document.getElementById('sheet-settings');
+ form.elements.notes.value = sheetNotes;
+ form.elements.notes.addEventListener('input', () => {
+   sheetNotes = form.elements.notes.value;
+   try { localStorage.setItem(notesKey, sheetNotes); } catch {}
+ });
+ const updateCounts = () => {
+   for (const badge of form.querySelectorAll('[data-count]')) {
+     const choices = [...form.querySelectorAll(`[name="${badge.dataset.count}"]`)];
+     badge.textContent = `${choices.filter(choice => choice.checked).length} / ${choices.length}`;
+   }
+   form.querySelector('.sheet-error').textContent = '';
+ };
+ form.addEventListener('change', updateCounts);
+ for (const button of form.querySelectorAll('[data-select]')) {
+   button.addEventListener('click', () => {
+     for (const choice of form.querySelectorAll(`[name="${button.dataset.select}"]`)) {
+       choice.checked = button.dataset.checked === 'yes';
+     }
+     updateCounts();
+   });
+ }
+ updateCounts();
+ form.addEventListener('submit', printSheet);
+}
+
+function printLesson(index, includeQuiz) {
+ const lesson = D[index];
+ const quiz = includeQuiz && lesson.quiz.length ? `
+   <h3>Мини-тест</h3>
+   <ol class="print-quiz">${lesson.quiz.map(item => `<li><strong>${item.q}</strong>
+     <ol type="a">${item.o.map(option => `<li>${option}</li>`).join('')}</ol>
+   </li>`).join('')}</ol>
+   <h3>Ключ к мини-тесту</h3>
+   <ol class="print-quiz">${lesson.quiz.map(item => `<li>${item.o[item.a]}${item.e ? `<br>${item.e}` : ''}</li>`).join('')}</ol>` : '';
+ return `<section class="print-lesson"><h3>${index + 1}. ${lesson.t}</h3>${secHTML(lesson.blocks)}${quiz}</section>`;
 }
 
 function printSheet(event) {
  event.preventDefault();
  const form = event.currentTarget;
- const topics = new FormData(form).getAll('topic');
+ const selection = new FormData(form);
+ const topics = selection.getAll('topic');
+ const lessons = selection.getAll('lesson');
+ const questions = selection.getAll('question');
+ const notes = selection.get('notes').trim();
  const error = form.querySelector('.sheet-error');
  error.textContent = '';
- if (!topics.length) {
-   error.textContent = 'Выбери хотя бы одну тему.';
-   form.querySelector('[name="topic"]').focus();
+ if (!topics.length && !lessons.length && !questions.length && !notes) {
+   error.textContent = 'Выбери материалы или добавь свои заметки.';
    return;
  }
  document.getElementById('formula-print')?.remove();
  const output = document.createElement('section');
  output.id = 'formula-print';
- output.innerHTML = '<h1>ЖБК · Шпаргалка по формулам</h1>';
- for (const id of topics) {
-   const topic = app.querySelector(`.formula-topic[data-topic="${id}"]`).cloneNode(true);
-   for (const legend of topic.querySelectorAll('.formula-symbols')) {
-     if (form.elements.symbols.checked) legend.open = true;
-     else legend.remove();
+ output.innerHTML = '<h1>ЖБК · Шпаргалка к зачёту</h1>';
+ if (topics.length) {
+   const formulas = document.createElement('section');
+   formulas.innerHTML = '<h2 class="print-section-title">Формулы</h2>';
+   for (const id of topics) {
+     const topic = app.querySelector(`.formula-topic[data-topic="${id}"]`).cloneNode(true);
+     for (const legend of topic.querySelectorAll('.formula-symbols')) {
+       if (selection.has('symbols')) legend.open = true;
+       else legend.remove();
+     }
+     formulas.append(topic);
    }
-   output.append(topic);
+   output.append(formulas);
+ }
+ if (lessons.length) {
+   output.insertAdjacentHTML('beforeend', `<section><h2 class="print-section-title">Теория по урокам</h2>
+     ${lessons.map(id => printLesson(Number(id), selection.has('quizzes'))).join('')}</section>`);
+ }
+ if (questions.length) {
+   output.insertAdjacentHTML('beforeend', `<section><h2 class="print-section-title">Вопросы к зачёту</h2>
+     ${questions.map(id => {
+       const index = Number(id);
+       const item = EXAM[index];
+       return `<article class="print-question"><h3>${index + 1}. ${item.question}</h3>
+         ${selection.has('answers') ? examAnswer(item) : ''}</article>`;
+     }).join('')}</section>`);
+ }
+ if (notes) {
+   const personal = document.createElement('section');
+   personal.innerHTML = '<h2 class="print-section-title">Свои заметки</h2><p class="print-notes"></p>';
+   personal.querySelector('p').textContent = notes;
+   output.append(personal);
  }
  app.append(output);
  window.print();

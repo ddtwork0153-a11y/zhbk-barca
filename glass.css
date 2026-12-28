@@ -166,3 +166,28 @@ body.print .entry-tools {display:none}
   #formula-print .formula-symbols dt {font-size:9pt}
   #formula-print .formula-symbols summary {display:none}
 }
+
+.sheet-group {border:1px solid #61759851;border-radius:12px;margin:0 0 10px}
+.sheet-group > summary {cursor:pointer;padding:11px 12px;font-weight:700}
+.sheet-count {float:right;font-size:13px;color:#415172;font-variant-numeric:tabular-nums}
+.sheet-group-body {padding:0 12px 10px}
+.sheet-actions {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.sheet-small {color:#244871;background:#e6edf9;border:1px solid #c5d0e3;border-radius:8px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
+.sheet-choice > span {min-width:0;overflow-wrap:anywhere}
+.sheet-group:has([name="question"]) .sheet-choices {grid-template-columns:1fr;max-height:22rem;overflow:auto;overscroll-behavior:contain}
+.sheet-notes-label {display:block;margin:13px 0 5px;font-weight:700}
+#sheet-notes {display:block;width:100%;resize:vertical;min-height:6rem;border:1px solid #61759870;border-radius:10px;padding:9px 11px;background:#f8faff;color:#152544;font:inherit;font-size:16px}
+
+@media print {
+  #formula-print {font-size:10pt;line-height:1.35;overflow-wrap:anywhere}
+  #formula-print .print-section-title {margin:12pt 0 6pt;color:#142f57;font-size:15pt;border-bottom:1px solid #c5d0e3;break-after:avoid}
+  #formula-print .print-lesson > h3,#formula-print .print-question > h3 {margin:8pt 0 4pt;font-size:11pt;break-after:avoid}
+  #formula-print .print-lesson .sec {border:0;box-shadow:none;background:white;margin:0 0 4pt;overflow:visible}
+  #formula-print .print-lesson .sec > h3 {background:white;color:#142f57;font-size:10pt;padding:2pt 0;break-after:avoid}
+  #formula-print .print-lesson .sec .b {padding:0}
+  #formula-print .print-lesson .w,#formula-print .print-lesson .mem {break-inside:avoid}
+  #formula-print .print-quiz > li {break-inside:avoid;margin-bottom:4pt}
+  #formula-print .print-question p {margin:4pt 0}
+  #formula-print .print-question .exam-source {font-size:8.5pt;color:#415172}
+  #formula-print .print-notes {white-space:pre-wrap;margin:4pt 0}
+}
