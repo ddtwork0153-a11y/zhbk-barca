@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="./barca-180.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="./glass.css?v=5">
+<link rel="stylesheet" href="./glass.css?v=6">
 <style>
 :root{color-scheme:light;--blue:#004D98;--garnet:#A50044;--gold:#EDBB00;--navy:#0b1f45;--bg:#f2f4fa;--ok:#1a9b55;--bad:#d62839}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -94,9 +94,10 @@ body.print{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   </div>
 </div>
 <main id="app"></main>
-<nav class="tabs" id="tabs"><a data-t="plan">Маршрут</a><a data-t="exam" href="#exam">Зачёт</a><a data-t="sheet">Формулы</a><a data-t="final">Финал ЛЧ</a><a data-t="me">Профиль</a></nav>
+<nav class="tabs" id="tabs"><a data-t="plan">Маршрут</a><a data-t="exam" href="#exam">Зачёт</a><a data-t="sheet" href="#formulas">Формулы</a><a data-t="final">Финал ЛЧ</a><a data-t="me">Профиль</a></nav>
 
 <script src="./exam.js?v=5"></script>
+<script src="./formulas.js?v=6"></script>
 <script>
 // ---------- ДАННЫЕ ----------
 const D=[
@@ -460,16 +461,6 @@ w:"Формулы кривизны в файле смешивали учебни
 ],quiz:[]}
 ];
 
-const SHEET=[
-["Бетон",["Rbn = B(0,77 − 0,00125B), Rbn ≥ 0,72B","Rb = Rbn/1,3; Rbt = Rbtn/1,5 (1,3 если контроль Bt)","Rb ≈ 0,75R (призма, h/a = 4); Rbt ≈ 0,5·R^(2/3); Rsh = 0,7√(Rb·Rbt)","R(t) = 0,7·R28·lg t","Ebpl = ν·Eb, ν = εe/(εe + εpl); G ≈ 0,4Eb","Rb,loc = φb·Rb, φb = 0,8·∛(Ab,max/Ab,loc)"]],
-["Арматура",["Rs = Rsn/γs; γs = 1,1 / 1,15 / 1,2","Rsc ≤ 400 МПа (0,002·2·10⁵)","l0,an = Rs·As/(Rbond·us); lan = α·l0,an·As,cal/As,ef"]],
-["Преднапряжение",["σsp ≤ 0,9Rsn (А) / 0,8Rsn (В, К); σsp ≥ 0,3Rsn","Δσsp2 = 1,25Δt; Δσsp3 = (n−1)/(2n)·(Δl/l)·Es; Δσsp4 = (Δl/l)·Es","Δσsp5 = εb,sh·Es: 0,0002 / 0,00025 / 0,0003","Rbp ≥ 15 МПа и ≥ 0,5B (на упоры) или ≥ 0,7B (на бетон)"]],
-["Изгиб",["ξ = x/h0; ξR = ω/(1 + εs,el/εb,u), обычно ω = 0,8; εb,u = 0,0035","x = Rs·As/(Rb·b); Mu = Rb·b·x·(h0 − x/2)","αm = M/(Rb·b·h0²); ξ = 1 − √(1 − 2αm); As = Rb·b·h0·ξ/Rs","μmin = 0,1%","Двойная: M ≤ Rb·b·x(h0 − x/2) + Rsc·A's(h0 − a')","Тавр, ось в полке: Rs·As ≤ Rb·b'f·h'f"]],
-["Наклонные сечения, продавливание",["M ≤ Ms + Msw + Ms,inc; zs ≈ 0,9h0; Msw = 0,5·qsw·c²","Q ≤ Qb + Qsw; Qsw = 0,75·qsw·c для вертикальных хомутов; qsw = Rsw·Asw/sw; Q ≤ 0,3Rb·b·h0","F ≤ Rbt·u·h0; с арматурой Fsw,ult = 0,8·qsw·u, ≥ 0,25Fb,ult, F ≤ 2Fb,ult"]],
-["Сжатие и растяжение",["ea = max(l/600; h/30; 10 мм)","η = 1/(1 − N/Ncr); Ncr = π²D/l0²","N·e ≤ Rb·b·x(h0 − x/2) + Rsc·A's(h0 − a'); e = e0η + (h0 − a')/2","Гибкость ≤ 200 / 120 (колонны) / 90 (бетонные)","Растяжение: N ≤ Rs·As,tot"]],
-["Трещины и прогибы",["Mcrc = Rbt,ser·W (W = Ired/yt, Wpl = γW)","Преднапряжённые: Mcrc = Rbt,ser·Wpl + P(e0p + r), r = Wred/Ared","acrc = φ1φ2φ3ψs(σs/Es)ls; φ1 = 1 / 1,4; φ2 = 0,5 / 0,8; φ3 = 1 / 1,2","zs ≈ 0,8h0 (0,7h0 для преднапряжённых)","1/r с трещинами = (1/r)1 − (1/r)2 + (1/r)3; f = S·l²·(1/r)max"]]
-];
-
 // ---------- СОСТОЯНИЕ ----------
 const LV=[["Кантера",0],["Хувениль",120],["Барса Атлетик",280],["Основной состав",480],["Звезда Камп Ноу",720],["Легенда Ла Масии",1000]];
 const mem={};let st;
@@ -579,8 +570,49 @@ function vDay(i){const d=D[i];touchDay();
  app.innerHTML=h;window.scrollTo(0,0)}
 function markRead(i){if(!st.read['d'+i]){st.read['d'+i]=1;addXP(20,'за теорию');save()}vDay(i)}
 
-function vSheet(){let h='<div class="card stripes" style="color:#fff"><h2 style="margin:0">Шпаргалка: формулы</h2><div>Выучи и пиши по памяти</div></div>';
- SHEET.forEach(g=>{h+=`<div class="sec"><h3>${g[0]}</h3><div class="b">${g[1].map(x=>`<div class="f">${x}</div>`).join('')}</div></div>`});app.innerHTML=h}
+function vSheet() {
+ const options = FORMULA_TOPICS.map((topic, id) => `<label class="sheet-choice">
+   <input type="checkbox" name="topic" value="${id}" checked> ${topic}
+ </label>`).join('');
+ app.innerHTML = `<section class="card sheet-controls">
+   <h2>Шпаргалка по ЖБК</h2>
+   <form id="sheet-settings">
+     <fieldset><legend>Темы для PDF</legend><div class="sheet-choices">${options}</div></fieldset>
+     <label class="sheet-choice"><input type="checkbox" name="symbols"> Добавить расшифровку обозначений в PDF</label>
+     <button class="btn" type="submit">Сохранить шпаргалку в PDF</button>
+     <p class="sheet-hint">В меню печати выбери «Сохранить как PDF». На iPhone открой предпросмотр, нажми «Поделиться» и выбери «Сохранить в Файлы».</p>
+     <p class="sheet-error" role="status"></p>
+   </form>
+ </section>` + FORMULA_CATALOG;
+ document.getElementById('sheet-settings').addEventListener('submit', printSheet);
+}
+
+function printSheet(event) {
+ event.preventDefault();
+ const form = event.currentTarget;
+ const topics = new FormData(form).getAll('topic');
+ const error = form.querySelector('.sheet-error');
+ error.textContent = '';
+ if (!topics.length) {
+   error.textContent = 'Выбери хотя бы одну тему.';
+   form.querySelector('[name="topic"]').focus();
+   return;
+ }
+ document.getElementById('formula-print')?.remove();
+ const output = document.createElement('section');
+ output.id = 'formula-print';
+ output.innerHTML = '<h1>ЖБК · Шпаргалка по формулам</h1>';
+ for (const id of topics) {
+   const topic = app.querySelector(`.formula-topic[data-topic="${id}"]`).cloneNode(true);
+   for (const legend of topic.querySelectorAll('.formula-symbols')) {
+     if (form.elements.symbols.checked) legend.open = true;
+     else legend.remove();
+   }
+   output.append(topic);
+ }
+ app.append(output);
+ window.print();
+}
 
 // ---------- ТЕСТ ----------
 let Q=null;
@@ -618,7 +650,7 @@ function vMe(){const BD=[["Первый гол",Object.keys(st.best).length>=1],
 // ---------- PRINT (для PDF) ----------
 function printView(){document.body.classList.add('print');
  let h='';D.forEach((d,i)=>{h+=`<div class="daytitle">День ${i+1}: ${d.t}<div style="font-size:11px;text-transform:none;opacity:.9">${d.s}</div></div>`+secHTML(d.blocks)+(d.quiz.length?`<div class="sec"><h3>Мини-тест дня ${i+1}</h3><div class="b">${d.quiz.map((q,k)=>`<div class="pq"><b>${k+1}.</b> ${q.q}<br>${q.o.map((o,j)=>String.fromCharCode(1072+j)+') '+o).join(' &nbsp; ')}</div>`).join('')}</div></div>`:'')});
- h+=`<div class="daytitle">Шпаргалка: формулы</div>`+SHEET.map(g=>`<div class="sec"><h3>${g[0]}</h3><div class="b">${g[1].map(x=>`<div class="f">${x}</div>`).join('')}</div></div>`).join('');
+ h+=FORMULA_CATALOG;
  h+=`<div class="daytitle">Ключи к тестам</div><div class="sec"><div class="b">${D.map((d,i)=>d.quiz.length?`<div class="pq"><b>День ${i+1}:</b> `+d.quiz.map((q,k)=>(k+1)+String.fromCharCode(1072+q.a)).join(', ')+`</div>`:'').join('')}</div></div>`;
  app.innerHTML=h}
 
@@ -626,7 +658,7 @@ load();hdr();
 if(location.hash==='#print'){
  printView();
 }else{
- setTab(location.hash==='#exam'?'exam':'plan');
+ setTab(location.hash==='#exam'?'exam':location.hash==='#formulas'?'sheet':'plan');
  const greeting=document.getElementById('first-greeting');
  try{
   if(!localStorage.getItem('zhbk-welcomed')){
